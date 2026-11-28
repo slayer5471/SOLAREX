@@ -1,5 +1,7 @@
 # Solarex — Rooftop Solar Planning Calculator
 
+[![Calculation tests](https://github.com/slayer5471/SOLAREX/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/slayer5471/SOLAREX/actions/workflows/tests.yml)
+
 Solarex is a browser-based educational prototype for exploring rooftop solar feasibility. It combines a roof-area drawing tool, a demand-based panel estimate, financial projections, weather-adjusted generation estimates, and map-based supplier discovery.
 
 > **Important:** Solarex is a planning and learning tool, not an engineering design, vendor quotation, subsidy approval, or guaranteed savings calculator. Verify all inputs and estimates with your local electricity distribution company (DISCOM), the relevant government portal, and a qualified solar installer before making a purchase.
