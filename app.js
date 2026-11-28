@@ -200,8 +200,16 @@ function calculateSolar(city, monthlyBill, roofArea, weather) {
   const monthlyUnitsPerKw = city.solarHours * ASSUMPTIONS.performanceRatio * 30;
   const idealKw = monthlyUnits / monthlyUnitsPerKw;
   const roofLimitedKw = roofArea / ASSUMPTIONS.roofSqFtPerKw;
-  const systemKw = Math.max(roundTo(roofLimitedKw, 0.1), 0.5);
-  const panels = Math.max(1, Math.ceil((systemKw * 1000) / ASSUMPTIONS.panelWatt));
+
+  // Size the array for the estimated demand, while respecting the roof-area limit.
+  // Use whole panels so the displayed system capacity matches the hardware count.
+  const idealPanels = Math.max(1, Math.ceil((idealKw * 1000) / ASSUMPTIONS.panelWatt));
+  const maxPanelsByRoof = Math.max(
+    1,
+    Math.floor((roofLimitedKw * 1000) / ASSUMPTIONS.panelWatt)
+  );
+  const panels = Math.min(idealPanels, maxPanelsByRoof);
+  const systemKw = (panels * ASSUMPTIONS.panelWatt) / 1000;
   const panelAreaNeeded = panels * ASSUMPTIONS.panelAreaSqFt;
   const yearlyUnits = systemKw * city.solarHours * ASSUMPTIONS.performanceRatio * 365;
   const baseTodayUnits = systemKw * city.solarHours * ASSUMPTIONS.performanceRatio;
@@ -220,7 +228,7 @@ function calculateSolar(city, monthlyBill, roofArea, weather) {
   const paybackYears = yearlySavings > 0 ? netCost / yearlySavings : 0;
   const co2Tonnes = (yearlyUnits * ASSUMPTIONS.co2KgPerUnit) / 1000;
   const tenYearSavings = yearlySavings * 10 - netCost;
-  const roofLimited = roofLimitedKw + 0.05 < idealKw;
+  const roofLimited = maxPanelsByRoof < idealPanels;
 
   return {
     city,
