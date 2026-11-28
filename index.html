@@ -40,7 +40,7 @@
             <h1>Find out if rooftop solar makes sense for your home.</h1>
             <p class="lead">
               Enter your city, monthly electricity bill, and usable roof area. Get a quick estimate
-              for panels, cost after subsidy, savings, payback period, and CO2 avoided.
+              for a panel estimate, indicative costs, savings, payback period, and estimated CO2 avoided.
             </p>
             <a class="primary-link" href="#calculator">Calculate my savings</a>
           </div>
@@ -61,8 +61,7 @@
           <h2>Solar calculator</h2>
           <p>
             Measure the roof first, then enter the bill. The report updates instantly with panels,
-            cost after subsidy, savings, payback, energy output, and CO2 avoided. Electricity
-            rates use the domestic 4 kW / 400 kWh per month tariff table shared by you.
+            estimated cost, an illustrative subsidy assumption, savings, payback, energy output, and CO2 avoided. City tariffs and solar-hour values are static prototype inputs; verify them against your current electricity bill and local DISCOM.
           </p>
         </div>
 
@@ -185,7 +184,7 @@
             <div class="report-heading">
               <div>
                 <p class="eyebrow">Step 3 · Solar report</p>
-                <h3>Estimated rooftop system</h3>
+                <h3>Indicative rooftop system estimate</h3>
               </div>
               <button id="printButton" class="secondary-button" type="button">Download report</button>
             </div>
@@ -202,7 +201,7 @@
                 <span class="metric-icon">&#8377;</span>
                 <p>Installation cost</p>
                 <strong id="netCost">-</strong>
-                <small id="subsidyApplied">After subsidy</small>
+                <small id="subsidyApplied">Illustrative subsidy estimate</small>
               </article>
 
               <article class="metric-card">
@@ -296,8 +295,8 @@
       <section id="nearby-suppliers" class="calculator-band" style="padding-top:48px;padding-bottom:48px;">
         <div class="section-heading">
           <p class="eyebrow">Step 4 · Find installers</p>
-          <h2>Solar panel suppliers near you</h2>
-          <p>Showing shops and installers within 10 km of the selected city centre. Click any result to open it in Google Maps.</p>
+          <h2>Solar-related places near you</h2>
+          <p>Searching OpenStreetMap for nearby solar-related places within 10 km of the selected city centre. Results may be incomplete or unverified; click to inspect a location in Google Maps.</p>
         </div>
         <div id="suppliersStatus" class="result-status" style="max-width:860px;">Select a city and calculate to load nearby suppliers.</div>
         <div id="suppliersGrid" class="suppliers-grid"></div>
@@ -327,7 +326,7 @@
           <article>
             <span>4</span>
             <h3>Cost and impact</h3>
-            <p>It applies subsidy slabs, estimates savings, payback, and yearly CO2 avoided.</p>
+            <p>It applies the prototype subsidy assumption and estimates savings, payback, and yearly CO2 avoided.</p>
           </article>
         </div>
       </section>
