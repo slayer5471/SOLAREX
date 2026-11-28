@@ -38,6 +38,16 @@ Open [http://localhost:8000](http://localhost:8000) in a browser.
 
 The app loads Leaflet, Leaflet Draw, Chart.js and fonts from external CDNs and calls external map/weather services. An internet connection is therefore required for the full experience. Some features may be unavailable when a third-party service is down or rate-limits requests.
 
+## Automated calculation tests
+
+The panel-sizing, subsidy and monthly-generation calculations are isolated in `solar-core.js` so they can be tested without loading the browser UI. With Node.js 20 or later installed, run:
+
+```bash
+npm test
+```
+
+GitHub Actions runs this suite on pushes and pull requests to `main`. These tests cover deterministic calculations only; they do not replace browser, map-service, weather-service or engineering validation.
+
 ## Technology
 
 | Technology / service | Use |
@@ -45,6 +55,7 @@ The app loads Leaflet, Leaflet Draw, Chart.js and fonts from external CDNs and c
 | HTML, CSS, JavaScript | Browser application |
 | Leaflet + Leaflet Draw | Interactive map and roof drawing |
 | Chart.js | Forecast, generation and savings charts |
+| Node.js built-in test runner | Automated tests for the calculation core |
 | Open-Meteo | Daily sunshine-duration and precipitation forecast |
 | OpenStreetMap Nominatim | Address search |
 | OpenStreetMap Overpass | Nearby tagged supplier/place search |
@@ -52,7 +63,7 @@ The app loads Leaflet, Leaflet Draw, Chart.js and fonts from external CDNs and c
 
 ## Calculation model and assumptions
 
-The current values are defined near the top of `app.js`. They are editable prototype assumptions, not a live tariff or subsidy feed.
+The engineering assumptions and pure calculation functions are centralized in `solar-core.js`. They are editable prototype assumptions, not a live tariff or subsidy feed.
 
 | Assumption | Current prototype value |
 |---|---:|
@@ -97,14 +108,20 @@ The subsidy calculation is a fixed illustrative slab in the code (₹30,000 per 
 
 ```text
 SOLAREX/
+├── .github/
+│   └── workflows/
+│       └── tests.yml
+├── tests/
+│   └── solar-core.test.js
 ├── index.html
 ├── app.js
-├── app_1.js
+├── solar-core.js
 ├── solar.css
+├── package.json
 └── README.md
 ```
 
-The page currently loads `app.js`. `app_1.js` is retained in the repository but is not referenced by `index.html`; review it before deciding whether it is an older version or should be removed.
+The page loads `solar-core.js` before `app.js`. The former contains testable calculation logic and shared assumptions; the latter handles the browser interface, charts, maps and external data.
 
 ## Contributing
 
