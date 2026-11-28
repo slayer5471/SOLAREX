@@ -1,0 +1,12 @@
+{
+  "name": "solarex",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-based rooftop solar planning prototype",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
