@@ -81,17 +81,9 @@ const CITY_DATA = {
   },
 };
 
-const ASSUMPTIONS = {
-  panelWatt: 540,
-  panelAreaSqFt: 28,
-  costPerKw: 65000,
-  roofSqFtPerKw: 90,
-  performanceRatio: 0.78,
-  co2KgPerUnit: 0.71,
-};
-
+const ASSUMPTIONS = SolarCore.ASSUMPTIONS;
 const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const MONTHLY_SOLAR_FACTORS = [0.98, 1.05, 1.12, 1.1, 1.06, 0.86, 0.68, 0.7, 0.86, 1.02, 1.04, 0.98];
+const MONTHLY_SOLAR_FACTORS = SolarCore.MONTHLY_SOLAR_FACTORS;
 
 const elements = {
   form: document.getElementById("solarForm"),
@@ -196,31 +188,23 @@ function calculateAndRender() {
 }
 
 function calculateSolar(city, monthlyBill, roofArea, weather) {
-  const monthlyUnits = monthlyBill / city.tariff;
-  const monthlyUnitsPerKw = city.solarHours * ASSUMPTIONS.performanceRatio * 30;
-  const idealKw = monthlyUnits / monthlyUnitsPerKw;
-  const roofLimitedKw = roofArea / ASSUMPTIONS.roofSqFtPerKw;
-
-  // Size the array for the estimated demand, while respecting the roof-area limit.
-  // Use whole panels so the displayed system capacity matches the hardware count.
-  const idealPanels = Math.max(1, Math.ceil((idealKw * 1000) / ASSUMPTIONS.panelWatt));
-  const maxPanelsByRoof = Math.max(
-    1,
-    Math.floor((roofLimitedKw * 1000) / ASSUMPTIONS.panelWatt)
-  );
-  const panels = Math.min(idealPanels, maxPanelsByRoof);
-  const systemKw = (panels * ASSUMPTIONS.panelWatt) / 1000;
-  const panelAreaNeeded = panels * ASSUMPTIONS.panelAreaSqFt;
+  const sizing = SolarCore.calculateSystemSizing({
+    monthlyBill,
+    tariff: city.tariff,
+    solarHours: city.solarHours,
+    roofArea,
+  });
+  const { monthlyUnits, panels, systemKw, panelAreaNeeded, roofLimited } = sizing;
   const yearlyUnits = systemKw * city.solarHours * ASSUMPTIONS.performanceRatio * 365;
   const baseTodayUnits = systemKw * city.solarHours * ASSUMPTIONS.performanceRatio;
   const forecast = buildSolarForecast(weather, baseTodayUnits, getForecastDays());
   const weatherAdjustedTodayUnits = forecast[0]?.output ?? baseTodayUnits * weather.factor;
-  const monthlyProduction = calculateMonthlyProduction(yearlyUnits);
+  const monthlyProduction = SolarCore.calculateMonthlyProduction(yearlyUnits);
   const monthlyGeneratedUnits = yearlyUnits / 12;
   const monthlyCoveredUnits = Math.min(monthlyUnits, monthlyGeneratedUnits);
   const billCoveragePercent = Math.min((monthlyGeneratedUnits / monthlyUnits) * 100, 100);
   const grossCost = systemKw * ASSUMPTIONS.costPerKw;
-  const subsidyDetails = calculateSubsidy(systemKw);
+  const subsidyDetails = SolarCore.calculateSubsidy(systemKw);
   const subsidy = subsidyDetails.amount;
   const netCost = Math.max(0, grossCost - subsidy);
   const monthlySavings = monthlyCoveredUnits * city.tariff;
@@ -228,7 +212,6 @@ function calculateSolar(city, monthlyBill, roofArea, weather) {
   const paybackYears = yearlySavings > 0 ? netCost / yearlySavings : 0;
   const co2Tonnes = (yearlyUnits * ASSUMPTIONS.co2KgPerUnit) / 1000;
   const tenYearSavings = yearlySavings * 10 - netCost;
-  const roofLimited = maxPanelsByRoof < idealPanels;
 
   return {
     city,
@@ -257,24 +240,6 @@ function calculateSolar(city, monthlyBill, roofArea, weather) {
     monthlyProduction,
     billCoveragePercent,
     roofLimited,
-  };
-}
-
-function calculateMonthlyProduction(yearlyUnits) {
-  const factorTotal = MONTHLY_SOLAR_FACTORS.reduce((sum, factor) => sum + factor, 0);
-  return MONTHLY_SOLAR_FACTORS.map((factor) => Math.round((yearlyUnits * factor) / factorTotal));
-}
-
-function calculateSubsidy(systemKw) {
-  const eligibleKw = Math.min(systemKw, 3);
-  const firstTwoKw = Math.min(eligibleKw, 2) * 30000;
-  const thirdKw = Math.min(Math.max(eligibleKw - 2, 0), 1) * 18000;
-  const amount = Math.min(firstTwoKw + thirdKw, 78000);
-
-  return {
-    amount,
-    eligibleKw,
-    isCapped: systemKw > 3,
   };
 }
 
