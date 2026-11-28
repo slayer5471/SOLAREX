@@ -1,129 +1,115 @@
- Solarex — Smart Solar Energy Calculator
+# Solarex — Rooftop Solar Planning Calculator
 
-Solarex is a web-based solar energy calculator designed to help individuals estimate the cost, savings, and feasibility of installing solar panels at their homes. By using information such as location, monthly electricity bill, and available rooftop area, Solarex provides insights into solar panel requirements, estimated installation costs, potential savings, payback period, and carbon emission reduction.
+Solarex is a browser-based educational prototype for exploring rooftop solar feasibility. It combines a roof-area drawing tool, a demand-based panel estimate, financial projections, weather-adjusted generation estimates, and map-based supplier discovery.
 
-The goal of Solarex is to make solar energy easier to understand and more accessible by helping users make informed decisions about switching to renewable energy.
+> **Important:** Solarex is a planning and learning tool, not an engineering design, vendor quotation, subsidy approval, or guaranteed savings calculator. Verify all inputs and estimates with your local electricity distribution company (DISCOM), the relevant government portal, and a qualified solar installer before making a purchase.
 
-Features
+## What is implemented
 
-- **Solar Panel Estimation** — Estimates the number of solar panels required based on electricity consumption and available rooftop space.
-- **Installation Cost Estimation** — Calculates the approximate cost of setting up a solar power system.
-- **Monthly Savings** — Estimates potential savings on electricity bills after installing solar panels.
-- **Payback Period** — Estimates how long it may take to recover the initial investment through electricity savings.
-- **CO₂ Reduction** — Estimates the potential reduction in carbon emissions through solar energy adoption.
-- **Location-Based Analysis** — Uses the user's city as an input for location-specific solar calculations.
-- **Rooftop Area Analysis** — Considers the available roof space when estimating solar installation capacity.
-- **Renewable Energy Awareness** — Helps users understand the financial and environmental benefits of solar power.
+- **Roof measurement:** Search for an address and draw or edit a roof outline on a Leaflet map. The measured area is passed into the calculator.
+- **Solar sizing:** Estimate electricity consumption from the entered monthly bill and the selected city's preset tariff. The current implementation estimates the number of 540 W panels needed and constrains the result by available roof area.
+- **Financial estimate:** Display indicative system cost, a hard-coded subsidy estimate, monthly bill coverage, savings, payback and ten-year value.
+- **Generation estimate:** Estimate annual and monthly generation from city-level solar-hour assumptions and a performance ratio.
+- **Weather view:** Retrieve daily sunshine-duration and precipitation data from Open-Meteo when a network connection is available. A simple heuristic adjusts the forecast; it is not a PV performance simulation.
+- **Charts:** Show forecast, monthly generation and savings charts using Chart.js.
+- **Supplier discovery:** Query OpenStreetMap's Overpass service for nearby tagged places and provide Google Maps search links as a fallback.
+- **Report:** Use the browser's print dialog to save the report as a PDF.
 
- Problem Statement
+## Screens and workflow
 
-Many households are interested in adopting solar energy but find it difficult to estimate the installation cost, required panel capacity, expected savings, and return on investment. The lack of easily understandable information can make the decision to switch to renewable energy challenging.
+1. Search for a home or landmark on the map.
+2. Draw the usable rooftop boundary.
+3. Select a city and enter the typical monthly electricity bill.
+4. Review the system size, panel count, expected generation and financial estimates.
+5. Inspect the charts and local map search results.
+6. Use **Download report** to print or save a PDF.
 
-Solarex addresses this problem by bringing essential solar feasibility calculations into a single, user-friendly web application.
+## Run locally
 
-Our Solution
+The project is a static web app. No backend is required.
 
-Solarex simplifies the initial solar planning process by allowing users to provide basic household information and receive estimated solar installation insights.
+```bash
+git clone https://github.com/slayer5471/SOLAREX.git
+cd SOLAREX
+python -m http.server 8000
+```
 
-The application helps users understand:
+Open [http://localhost:8000](http://localhost:8000) in a browser.
 
-- How much solar capacity they may need.
-- Whether their available rooftop area is sufficient.
-- What the approximate installation investment could be.
-- How much they could potentially save on electricity bills.
-- How long it could take to recover the investment.
-- How solar adoption could contribute to reducing carbon emissions.
+The app loads Leaflet, Leaflet Draw, Chart.js and fonts from external CDNs and calls external map/weather services. An internet connection is therefore required for the full experience. Some features may be unavailable when a third-party service is down or rate-limits requests.
 
- How It Works
+## Technology
 
-1. **Enter Location:** Provide the city where the solar installation is planned.
-2. **Enter Electricity Bill:** Specify the average monthly electricity bill.
-3. **Enter Rooftop Area:** Provide the available roof space for solar panels.
-4. **Calculate Solar Requirements:** Estimate the suitable system capacity and number of panels.
-5. **Review Financial Estimates:** View the estimated installation cost, monthly savings, and payback period.
-6. **Understand Environmental Impact:** Review the estimated carbon emissions avoided through solar energy.
+| Technology / service | Use |
+|---|---|
+| HTML, CSS, JavaScript | Browser application |
+| Leaflet + Leaflet Draw | Interactive map and roof drawing |
+| Chart.js | Forecast, generation and savings charts |
+| Open-Meteo | Daily sunshine-duration and precipitation forecast |
+| OpenStreetMap Nominatim | Address search |
+| OpenStreetMap Overpass | Nearby tagged supplier/place search |
+| Esri World Imagery / map tile providers | Map layers |
 
- Key Calculations
+## Calculation model and assumptions
 
-Solarex can use the following calculations to estimate solar feasibility.
+The current values are defined near the top of `app.js`. They are editable prototype assumptions, not a live tariff or subsidy feed.
 
-### 1. Monthly Electricity Consumption
+| Assumption | Current prototype value |
+|---|---:|
+| Panel rating | 540 W |
+| Nominal panel area | 28 sq ft |
+| Roof allowance | 90 sq ft per kW |
+| Installation cost | ₹65,000 per kW |
+| Performance ratio | 0.78 |
+| Emissions factor | 0.71 kg CO₂ per generated kWh |
 
-If the average electricity tariff is known:
+The main calculation flow is:
 
-Monthly Consumption (kWh) = Monthly Electricity Bill ÷ Electricity Tariff per kWh
+- Estimated monthly units = monthly bill ÷ selected city's preset tariff.
+- Estimated ideal capacity = monthly units ÷ (city solar hours × performance ratio × 30).
+- Ideal panel count is rounded up to whole 540 W panels.
+- Maximum panel count is constrained by the available roof area.
+- Installed capacity is calculated from the final whole-panel count.
+- Annual generation is estimated from installed capacity × city solar hours × performance ratio × 365.
 
-### 2. Solar System Capacity
+The subsidy calculation is a fixed illustrative slab in the code (₹30,000 per kW for the first 2 kW and ₹18,000 for the next kW, capped at ₹78,000). It does **not** check current scheme rules, consumer eligibility, installation registration, state requirements or the latest official subsidy terms. Do not treat the result as an approved subsidy.
 
-Estimated Solar Capacity (kW) = Daily Energy Requirement ÷ Daily Energy Generation per kW
+## Data quality and limitations
 
-The actual calculation should account for local sunlight conditions, system losses, and seasonal variation.
+- City tariffs and solar-hour values are hard-coded in `app.js`; they may be incomplete, outdated or unsuitable for a particular consumer category, tariff slab or DISCOM.
+- The application estimates units by dividing the bill by one fixed city tariff. Real bills can include slabs, fixed charges, taxes, fuel adjustments and other components.
+- Estimated savings assume generated energy can offset consumption at the selected retail tariff. Export compensation, net-metering rules, time-of-day tariffs and self-consumption are not modelled.
+- System cost is a single configurable ₹/kW assumption; equipment, structure, wiring, taxes, maintenance and site-specific costs vary.
+- The weather adjustment is a simple heuristic based on sunshine duration and precipitation. It is not a validated irradiance-to-energy model and should not be used for operational forecasting.
+- Nearby results are based on OpenStreetMap tags. A result is not necessarily a verified solar installer, and absence of results does not mean no installers operate nearby.
+- Map tiles, geocoding, weather and supplier services are third-party services with their own availability, terms and usage policies.
+- The app does not perform structural roof assessment, shading analysis, electrical design, grid interconnection review or a certified site survey.
 
-### 3. Number of Solar Panels
+## Suggested validation before real-world use
 
-Number of Panels = Required System Capacity (W) ÷ Rated Panel Capacity (W)
+1. Compare the tariff preset with a recent bill and the applicable DISCOM tariff order.
+2. Validate annual energy yield against a recognized PV design tool and site-specific irradiation data.
+3. Confirm the current subsidy rules and eligibility on the official government portal.
+4. Compare cost and savings with written installer quotations and the DISCOM's net-metering/export rules.
+5. Test map drawing, address search, service failures and print layout on desktop and mobile browsers.
 
-The result is rounded up to the next whole panel, subject to rooftop space and system design.
+## Repository structure
 
-4. Estimated Payback Period
+```text
+SOLAREX/
+├── index.html
+├── app.js
+├── app_1.js
+├── solar.css
+└── README.md
+```
 
-Payback Period (Years) = Initial Installation Cost ÷ Annual Net Savings
+The page currently loads `app.js`. `app_1.js` is retained in the repository but is not referenced by `index.html`; review it before deciding whether it is an older version or should be removed.
 
-These are simplified estimates. Actual results depend on electricity tariffs, solar irradiation, equipment efficiency, maintenance costs, applicable subsidies, and utility policies.
+## Contributing
 
- Environmental Impact
+Please open an issue describing the problem or proposed improvement. For calculation changes, include the assumptions, units, an example input and the expected output. Avoid presenting estimates as guaranteed financial or engineering results.
 
-Solar energy can reduce dependence on electricity generated from fossil fuels. Solarex estimates the potential environmental benefit of adopting solar power by calculating the electricity generated from the proposed system and applying an appropriate emissions factor.
+## License
 
- Technology Stack
-
-The exact technology stack depends on the implementation in the repository. The project can incorporate:
-
-- Frontend:HTML, CSS, JavaScript, React, or Next.js
-- Backend: Python and FastAPI, if backend services are used
-- Weather Integration: Weather APIs for location-specific solar estimates
-- Pricing Data: Configurable electricity tariffs and installation cost assumptions
-- Deployment: A suitable web hosting platform
-
-Update this section to reflect the technologies and services actually used in your project.
-
-Future Enhancements
-
-- Integration with live weather and solar irradiation APIs.
-- Dynamic solar installation pricing based on location.
-- Region-specific electricity tariff calculations.
-- Solar subsidy and government incentive estimation for India.
-- Interactive rooftop and solar panel visualization.
-- More accurate generation forecasts using historical weather data.
-- Comparison of different solar system capacities.
-- Downloadable solar feasibility reports.
-- Improved estimates based on seasonal energy production.
-- Optional integration with maps for location-based analysis.
-
-Impact
-
-Solarex aims to make renewable energy planning more transparent and accessible. By providing understandable cost, savings, and environmental estimates, the platform can help households evaluate solar energy before committing to an installation.
-
- Disclaimer
-
-Solarex provides preliminary estimates for educational and planning purposes. The results are not a substitute for a professional site survey, structural assessment, electrical design, or an official installation quotation. Actual savings, generation, costs, subsidies, and payback periods may vary.
-
-Project Status
-
-Solarex is a solar energy planning and estimation project. Its features and integrations depend on the current implementation and available data sources.
-
- Contributions
-
-Suggestions and contributions that improve the accuracy, usability, accessibility, and functionality of Solarex are welcome.
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Implement your changes.
-4. Submit a pull request with a description of the improvements.
-
- License
-
-Add a license to the repository if you intend to distribute the project for reuse. The applicable license should be specified here.
-
----
-Solarex — Making Solar Energy Decisions Simpler.
+No license file is currently present in this repository. Add an explicit open-source license before granting others permission to reuse or redistribute the code.
