@@ -3,7 +3,7 @@ const CITY_DATA = {
     name: "Bengaluru",
     solarHours: 4.8,
     tariff: 5.3636,
-    tariffLabel: "Karnataka - Bangalore city municipal corp. rate",
+    tariffLabel: "Static prototype tariff assumption — verify with your local DISCOM",
     lat: 12.9716,
     lon: 77.5946,
   },
@@ -11,7 +11,7 @@ const CITY_DATA = {
     name: "Delhi",
     solarHours: 5.1,
     tariff: 6.5163,
-    tariffLabel: "Delhi BYPL/BRPL/NDPL rate",
+    tariffLabel: "Static prototype tariff assumption — verify with your local DISCOM",
     lat: 28.6139,
     lon: 77.209,
   },
@@ -19,7 +19,7 @@ const CITY_DATA = {
     name: "Mumbai",
     solarHours: 4.6,
     tariff: 8.7986,
-    tariffLabel: "Mumbai Reliance Energy rate",
+    tariffLabel: "Static prototype tariff assumption — verify with your local DISCOM",
     lat: 19.076,
     lon: 72.8777,
   },
@@ -27,7 +27,7 @@ const CITY_DATA = {
     name: "Chennai",
     solarHours: 5.2,
     tariff: 4.9991,
-    tariffLabel: "Tamil Nadu domestic rate",
+    tariffLabel: "Static prototype tariff assumption — verify with your local DISCOM",
     lat: 13.0827,
     lon: 80.2707,
   },
@@ -35,7 +35,7 @@ const CITY_DATA = {
     name: "Hyderabad",
     solarHours: 5.3,
     tariff: 4.1538,
-    tariffLabel: "Andhra Pradesh domestic rate from table",
+    tariffLabel: "Static prototype tariff assumption — verify with your local DISCOM",
     lat: 17.385,
     lon: 78.4867,
   },
@@ -43,7 +43,7 @@ const CITY_DATA = {
     name: "Pune",
     solarHours: 5.0,
     tariff: 6.1775,
-    tariffLabel: "Maharashtra continuous supply area rate",
+    tariffLabel: "Static prototype tariff assumption — verify with your local DISCOM",
     lat: 18.5204,
     lon: 73.8567,
   },
@@ -51,7 +51,7 @@ const CITY_DATA = {
     name: "Ahmedabad",
     solarHours: 5.4,
     tariff: 4.6766,
-    tariffLabel: "Torrent Power Ahmedabad rate",
+    tariffLabel: "Static prototype tariff assumption — verify with your local DISCOM",
     lat: 23.0225,
     lon: 72.5714,
   },
@@ -59,7 +59,7 @@ const CITY_DATA = {
     name: "Jaipur",
     solarHours: 5.6,
     tariff: 5.7171,
-    tariffLabel: "Rajasthan domestic rate",
+    tariffLabel: "Static prototype tariff assumption — verify with your local DISCOM",
     lat: 26.9124,
     lon: 75.7873,
   },
@@ -67,7 +67,7 @@ const CITY_DATA = {
     name: "Kochi",
     solarHours: 4.5,
     tariff: 3.7849,
-    tariffLabel: "Kerala domestic rate",
+    tariffLabel: "Static prototype tariff assumption — verify with your local DISCOM",
     lat: 9.9312,
     lon: 76.2673,
   },
@@ -75,7 +75,7 @@ const CITY_DATA = {
     name: "Kolkata",
     solarHours: 4.4,
     tariff: 5.8086,
-    tariffLabel: "CESC Kolkata rate",
+    tariffLabel: "Static prototype tariff assumption — verify with your local DISCOM",
     lat: 22.5726,
     lon: 88.3639,
   },
@@ -1068,14 +1068,14 @@ function formatCurrency(value) {
 }
 
 function formatSubsidyNote(result) {
-  const eligibleKw = formatNumber(roundTo(result.subsidyDetails.eligibleKw, 0.1));
-  const baseText = `${formatCurrency(result.subsidy)} subsidy for ${eligibleKw} eligible kW`;
+  const estimatedKw = formatNumber(roundTo(result.subsidyDetails.eligibleKw, 0.1));
+  const baseText = formatCurrency(result.subsidy) + " illustrative subsidy estimate for " + estimatedKw + " kW";
 
   if (result.subsidyDetails.isCapped) {
-    return `${baseText}, capped by scheme`;
+    return baseText + " (prototype cap applied; verify current scheme rules)";
   }
 
-  return `${baseText} on ${formatCurrency(result.grossCost)} gross`;
+  return baseText + " (verify eligibility and current rules)";
 }
 
 function formatUnits(value) {
